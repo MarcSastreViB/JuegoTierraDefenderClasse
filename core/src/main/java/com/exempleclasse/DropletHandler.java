@@ -61,10 +61,10 @@ public class DropletHandler extends Group {
 
     /**
      * Comprova si alguna de les gotes ha caigut a la galleda
-     * @param bucket la galleda
+     * @param earth la galleda
      * @return cert si alguna gota ha caigut a la galleda
      */
-    public boolean collectDroplet(Bucket bucket) {
+    public boolean collectDroplet(Earth earth) {
         boolean result = false;
 
         // Obtenim l'iterador que ens servirà per a recórrer els actors
@@ -73,7 +73,7 @@ public class DropletHandler extends Group {
         while ( it.hasNext()) {
             // Fem el cast d'actor a gota
             Droplet droplet = (Droplet) it.next();
-            if ( droplet.inBucket(bucket) ) {
+            if ( droplet.inBucket(earth) ) {
                 // Si la gota ha caigut a la galleda eliminem la gota de la llista d'actors
                 removeActor(droplet);
                 result = true;

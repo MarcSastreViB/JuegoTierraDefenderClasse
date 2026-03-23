@@ -19,7 +19,7 @@ public class GameScreen implements Screen {
 
     BitmapFont font;
     Music rainMusic;
-    Bucket bucket;
+    Earth earth;
     Texture fons;
     DropletHandler raindrops;
 
@@ -50,11 +50,11 @@ public class GameScreen implements Screen {
         raindrops = new DropletHandler(assetManager);
 
         // Creem el cubell
-        bucket = new Bucket(assetManager.get(AssetDescriptors.bucketTexture));
+        earth = new Earth(assetManager.get(AssetDescriptors.bucketTexture));
 
         // Afegim els actors a l'escena
         stage.addActor(raindrops);
-        stage.addActor(bucket);
+        stage.addActor(earth);
 
         //Assignem com a gestor d'entrada una instància de la classe InputHandler
         Gdx.input.setInputProcessor(new InputHandler(this));
@@ -77,7 +77,7 @@ public class GameScreen implements Screen {
         ScreenUtils.clear(0, 0, 0.2f, 1);
 
         // Si alguna gota cau en la galleda incrementem el comptador
-        if ( raindrops.collectDroplet(bucket) ) {
+        if ( raindrops.collectDroplet(earth) ) {
             dropsGathered++;
         }
 

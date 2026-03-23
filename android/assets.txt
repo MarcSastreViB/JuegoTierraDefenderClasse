@@ -1,5 +1,5 @@
 background.png
-bucket.png
+earth.png
 drop.mp3
 drop.png
 libgdx.png

@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.Texture;
 
 public class AssetDescriptors {
 
-    public static final AssetDescriptor<Texture> bucketTexture = new AssetDescriptor("bucket.png",Texture.class);
+    public static final AssetDescriptor<Texture> bucketTexture = new AssetDescriptor("earth.png",Texture.class);
     public static final AssetDescriptor<Texture> dropletTexture = new AssetDescriptor("drop.png", Texture.class);
     public static final AssetDescriptor<Texture> background = new AssetDescriptor("background.png", Texture.class);
     public static final AssetDescriptor<Music> rainMusic = new AssetDescriptor("music.mp3", Music.class);

@@ -37,13 +37,13 @@ public class Droplet extends Image {
 
     /**
      * Comprova si la gota ha entrat a la galleda
-     * @param bucket la galleda
+     * @param earth la galleda
      * @return cert si ha entrat, fals en cas contrari
      */
-    public boolean inBucket(Bucket bucket) {
+    public boolean inBucket(Earth earth) {
         // Calculem els rectangles de col·lisió dels dos objectes
         Rectangle rectangleDroplet = new Rectangle(getX(), getY(), getWidth(), getHeight());
-        Rectangle rectangleBucket = new Rectangle(bucket.getX(), bucket.getY(), bucket.getWidth(), bucket.getHeight());
+        Rectangle rectangleBucket = new Rectangle(earth.getX(), earth.getY(), earth.getWidth(), earth.getHeight());
         //El mètode overlaps indica si hi ha solapament entre els dos rectangles calculats
         return rectangleDroplet.overlaps(rectangleBucket);
     }

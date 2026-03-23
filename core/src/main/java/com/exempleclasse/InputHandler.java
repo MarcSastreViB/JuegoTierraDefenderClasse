@@ -47,7 +47,7 @@ public class InputHandler implements InputProcessor {
             x = 0;
         if (x > 800 - 64)
             x = 800-64;
-        gameScreen.bucket.setX(x);*/
+        gameScreen.earth.setX(x);*/
         return false;
     }
 
@@ -75,7 +75,7 @@ public class InputHandler implements InputProcessor {
             x = 0;
         if (x > worldWidth - 100)
             x = worldWidth-100;
-        gameScreen.bucket.setX(x);
+        gameScreen.earth.setX(x);
         return false;
     }
 
