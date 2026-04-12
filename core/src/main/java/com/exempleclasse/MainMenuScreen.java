@@ -3,21 +3,16 @@ package com.exempleclasse;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 public class MainMenuScreen implements Screen {
 
     final Main game;
 
-    OrthographicCamera camera;
-
 
     public MainMenuScreen(final Main game) {
         this.game = game;
-
-        camera = new OrthographicCamera();
-        camera.setToOrtho(false, 800, 480);
     }
 
     @Override
@@ -27,15 +22,22 @@ public class MainMenuScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        ScreenUtils.clear(Color.BLACK);
+        ScreenUtils.clear(0.03f, 0.06f, 0.12f, 1f);
 
         game.viewport.apply();
         game.batch.setProjectionMatrix(game.viewport.getCamera().combined);
 
+        float worldWidth = game.viewport.getWorldWidth();
+        float worldHeight = game.viewport.getWorldHeight();
+
         game.batch.begin();
-        //draw text. Remember that x and y are in meters
-        game.font.draw(game.batch, "Welcome to Drop!!! ", 1, 1.5f);
-        game.font.draw(game.batch, "Tap anywhere to begin!", 1, 1);
+        game.titleFont.setColor(Color.WHITE);
+        game.font.setColor(new Color(0.85f, 0.93f, 1f, 1f));
+
+        game.titleFont.draw(game.batch, "TIERRA DEFENDER", 0f, worldHeight - 80f, worldWidth, Align.center, false);
+        game.font.draw(game.batch, "Mueve la luna con tu dedo por la orbita", 0f, worldHeight - 150f, worldWidth, Align.center, false);
+        game.font.draw(game.batch, "Destruye meteoritos para ganar 50 puntos", 0f, worldHeight - 190f, worldWidth, Align.center, false);
+        game.font.draw(game.batch, "Pulsa para empezar", 0f, 76f, worldWidth, Align.center, false);
 
         game.batch.end();
 

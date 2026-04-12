@@ -2,7 +2,11 @@ package com.exempleclasse;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
@@ -11,20 +15,51 @@ public class Main extends Game {
 
     public SpriteBatch batch;
     public BitmapFont font;
+    public BitmapFont titleFont;
     public FitViewport viewport;
 
 
     public void create() {
         batch = new SpriteBatch();
-        // use libGDX's default font
-        font = new BitmapFont();
-        viewport = new FitViewport(8, 5);
+        viewport = new FitViewport(800, 480);
 
-        //font has 15pt, but we need to scale it to our viewport by ratio of viewport height to screen height
-        font.setUseIntegerPositions(false);
-        font.getData().setScale(viewport.getWorldHeight() / Gdx.graphics.getHeight());
+        font = createFont("Roboto-Regular.ttf", 28, 2f);
+        titleFont = createFont("Roboto-Regular.ttf", 56, 3.2f);
 
         this.setScreen(new MainMenuScreen(this));
+    }
+
+    private BitmapFont createFont(String assetPath, int size, float fallbackScale) {
+        FileHandle[] candidates = new FileHandle[] {
+            Gdx.files.internal(assetPath),
+            Gdx.files.absolute("/system/fonts/Roboto-Regular.ttf"),
+            Gdx.files.absolute("/system/fonts/NotoSans-Regular.ttf")
+        };
+
+        for (FileHandle fontFile : candidates) {
+            if (!fontFile.exists()) {
+                continue;
+            }
+
+            FreeTypeFontGenerator generator = new FreeTypeFontGenerator(fontFile);
+            try {
+                FreeTypeFontParameter parameter = new FreeTypeFontParameter();
+                parameter.size = size;
+                parameter.minFilter = TextureFilter.Linear;
+                parameter.magFilter = TextureFilter.Linear;
+
+                BitmapFont generatedFont = generator.generateFont(parameter);
+                generatedFont.setUseIntegerPositions(false);
+                return generatedFont;
+            } finally {
+                generator.dispose();
+            }
+        }
+
+        BitmapFont fallback = new BitmapFont();
+        fallback.setUseIntegerPositions(false);
+        fallback.getData().setScale(fallbackScale);
+        return fallback;
     }
 
     public void render() {
@@ -34,6 +69,7 @@ public class Main extends Game {
     public void dispose() {
         batch.dispose();
         font.dispose();
+        titleFont.dispose();
     }
 
 }

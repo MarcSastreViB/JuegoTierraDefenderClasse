@@ -29,8 +29,8 @@ public class DropletHandler extends Group {
      * El constructor genera la primera gota i guarda l'instant de temps
      */
     public DropletHandler(AssetManager assetManager) {
-        texture = assetManager.get(AssetDescriptors.asteroireTexture);
-        dropSound = assetManager.get(AssetDescriptors.asteroireSound);
+        texture = assetManager.get(AssetDescriptors.dropletTexture);
+        dropSound = assetManager.get(AssetDescriptors.dropSound);
         lastDropletTime = TimeUtils.nanoTime();
     }
 
@@ -76,12 +76,12 @@ public class DropletHandler extends Group {
     }
 
     /**
-     * Comprova si alguna de les gotes ha caigut a la galleda
-     * @param earth la galleda
-     * @return cert si alguna gota ha caigut a la galleda
+     * Comprova quants meteorits han impactat amb la Terra.
+     * @param earth la Terra
+     * @return quantitat de meteorits impactats
      */
-    public boolean collectDroplet(Earth earth) {
-        boolean result = false;
+    public int collectDroplets(Earth earth) {
+        int result = 0;
 
         // Obtenim l'iterador que ens servirà per a recórrer els actors
         Iterator<Actor> it = getChildren().iterator();
@@ -92,7 +92,7 @@ public class DropletHandler extends Group {
             if ( asteroire.inBucket(earth) ) {
                 // Si la gota ha caigut a la galleda eliminem la gota de la llista d'actors
                 removeActor(asteroire);
-                result = true;
+                result++;
                 // Reproduim el so
                 dropSound.play();
             }
@@ -101,9 +101,11 @@ public class DropletHandler extends Group {
     }
 
     /**
-     * Elimina els meteorits que col·lisionen amb la lluna.
+     * Elimina meteorits en col·lidir amb la lluna.
+     * @return quantitat destruida
      */
-    public void destroyDropletWithMoon(Moon moon) {
+    public int destroyDropletsWithMoon(Moon moon) {
+        int destroyed = 0;
         Iterator<Actor> it = getChildren().iterator();
 
         while (it.hasNext()) {
@@ -111,8 +113,12 @@ public class DropletHandler extends Group {
             Rectangle asteroidBounds = new Rectangle(asteroire.getX(), asteroire.getY(), asteroire.getWidth(), asteroire.getHeight());
             if (moon.getBounds().overlaps(asteroidBounds)) {
                 removeActor(asteroire);
+                destroyed++;
+                dropSound.play();
             }
         }
+
+        return destroyed;
     }
 
 }

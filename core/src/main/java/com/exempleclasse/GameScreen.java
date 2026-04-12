@@ -4,11 +4,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
@@ -18,20 +19,23 @@ public class GameScreen implements Screen {
     final Stage stage;
     final AssetManager assetManager = new AssetManager();
 
-    BitmapFont font;
     Music rainMusic;
     Earth earth;
     Moon moon;
     Texture fons;
+    Texture heartTexture;
     DropletHandler raindrops;
 
     private static final float MOON_ORBIT_RADIUS = 90f;
+    private static final int SCORE_PER_DESTROYED = 50;
+    private static final int MAX_LIVES = 3;
 
-    int dropsGathered;
+    int score;
+    int lives;
+    boolean gameOver;
 
     public GameScreen(final Main game) {
         this.game = game;
-        font = new BitmapFont();
 
         OrthographicCamera camera = new OrthographicCamera();
         camera.setToOrtho(false, 800, 480);
@@ -48,13 +52,15 @@ public class GameScreen implements Screen {
 
         rainMusic = assetManager.get(AssetDescriptors.rainMusic);
         rainMusic.setLooping(true);
+        fons = assetManager.get(AssetDescriptors.background);
+        heartTexture = assetManager.get(AssetDescriptors.heartTexture);
 
 
         // Creem el grup d'actors que gestionarà les gotes
         raindrops = new DropletHandler(assetManager);
 
         // Creem el cubell
-        earth = new Earth(assetManager.get(AssetDescriptors.earthTexture));
+        earth = new Earth(assetManager.get(AssetDescriptors.bucketTexture));
         moon = new Moon(assetManager.get(AssetDescriptors.moonTexture));
 
         float earthCenterX = earth.getX() + earth.getWidth() / 2f;
@@ -69,6 +75,10 @@ public class GameScreen implements Screen {
         stage.addActor(earth);
         stage.addActor(moon);
 
+        score = 0;
+        lives = MAX_LIVES;
+        gameOver = false;
+
         //Assignem com a gestor d'entrada una instància de la classe InputHandler
         Gdx.input.setInputProcessor(new InputHandler(this));
 
@@ -79,43 +89,81 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        // Esperem a que estiguin carregats els assets
-        while ( !assetManager.update() ) {
-            assetManager.getProgress();
-        }
-
-        rainMusic = assetManager.get(AssetDescriptors.rainMusic);
-        fons = assetManager.get(AssetDescriptors.background);
-
         ScreenUtils.clear(0, 0, 0.2f, 1);
 
-        // Si alguna gota cau en la galleda incrementem el comptador
         float earthCenterX = earth.getX() + earth.getWidth() / 2f;
         float earthCenterY = earth.getY() + earth.getHeight() / 2f;
         moon.updateOrbit(earthCenterX, earthCenterY, MOON_ORBIT_RADIUS, 0f, 0f);
 
-        raindrops.destroyDropletWithMoon(moon);
+        if (!gameOver) {
+            int destroyedByMoon = raindrops.destroyDropletsWithMoon(moon);
+            score += destroyedByMoon * SCORE_PER_DESTROYED;
 
-        // Si alguna gota cau en la galleda incrementem el comptador
-        if ( raindrops.collectDroplet(earth) ) {
-            dropsGathered++;
+            int hitsToEarth = raindrops.collectDroplets(earth);
+            if (hitsToEarth > 0) {
+                lives = Math.max(0, lives - hitsToEarth);
+                if (lives == 0) {
+                    gameOver = true;
+                    rainMusic.stop();
+                }
+            }
         }
 
-        // Mostrem un missatge de text amb les gotes que s'han recollit
-        stage.getBatch().begin();
-
-        stage.getBatch().draw(fons ,0,0);
-
-        //System.out.println(game.font.getColor());
-        font.draw(stage.getBatch(), "Drops gathered " + dropsGathered, 10,460);
-        stage.getBatch().end();
+        game.batch.setProjectionMatrix(stage.getCamera().combined);
+        game.batch.begin();
+        game.batch.draw(fons, 0, 0, stage.getViewport().getWorldWidth(), stage.getViewport().getWorldHeight());
+        game.batch.end();
 
         stage.act(delta);
         // A continuació dibuixem l'escena, el mètode draw cridarà als mètodes draw de tots els actors
         stage.draw();
+
+        drawHud();
+
+        if (gameOver && Gdx.input.justTouched()) {
+            game.setScreen(new MainMenuScreen(game));
+            dispose();
+        }
+    }
+
+    private void drawHud() {
+        float worldWidth = stage.getViewport().getWorldWidth();
+        float worldHeight = stage.getViewport().getWorldHeight();
+
+        game.batch.setProjectionMatrix(stage.getCamera().combined);
+        game.batch.begin();
+
+        game.font.setColor(Color.WHITE);
+        game.font.draw(game.batch, "Puntos: " + score, 20f, worldHeight - 20f);
+
+        float heartSize = 30f;
+        float heartSpacing = 10f;
+        float totalHeartsWidth = (heartSize * MAX_LIVES) + (heartSpacing * (MAX_LIVES - 1));
+        float startX = worldWidth - totalHeartsWidth - 20f;
+        float y = worldHeight - heartSize - 16f;
+
+        for (int i = 0; i < MAX_LIVES; i++) {
+            float alpha = i < lives ? 1f : 0.25f;
+            game.batch.setColor(1f, 1f, 1f, alpha);
+            game.batch.draw(heartTexture, startX + i * (heartSize + heartSpacing), y, heartSize, heartSize);
+        }
+        game.batch.setColor(Color.WHITE);
+
+        if (gameOver) {
+            game.titleFont.setColor(new Color(1f, 0.35f, 0.35f, 1f));
+            game.titleFont.draw(game.batch, "GAME OVER", 0f, worldHeight / 2f + 35f, worldWidth, Align.center, false);
+            game.font.setColor(Color.WHITE);
+            game.font.draw(game.batch, "Pulsa para volver al menu", 0f, worldHeight / 2f - 10f, worldWidth, Align.center, false);
+        }
+
+        game.batch.end();
     }
 
     public boolean moveMoonOnOrbit(int screenX, int screenY) {
+        if (gameOver) {
+            return false;
+        }
+
         Vector3 touch = stage.getCamera().unproject(new Vector3(screenX, screenY, 0));
         float earthCenterX = earth.getX() + earth.getWidth() / 2f;
         float earthCenterY = earth.getY() + earth.getHeight() / 2f;
@@ -126,11 +174,12 @@ public class GameScreen implements Screen {
     }
 
     private void loadAssets() {
-        assetManager.load(AssetDescriptors.earthTexture);
-        assetManager.load(AssetDescriptors.asteroireTexture);
+        assetManager.load(AssetDescriptors.bucketTexture);
+        assetManager.load(AssetDescriptors.dropletTexture);
         assetManager.load(AssetDescriptors.moonTexture);
+        assetManager.load(AssetDescriptors.heartTexture);
         assetManager.load(AssetDescriptors.background);
-        assetManager.load(AssetDescriptors.asteroireSound);
+        assetManager.load(AssetDescriptors.dropSound);
         assetManager.load(AssetDescriptors.rainMusic);
         assetManager.finishLoading();
     }
@@ -138,6 +187,7 @@ public class GameScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         game.viewport.update(width, height, true);
+        stage.getViewport().update(width, height, true);
     }
 
     @Override
