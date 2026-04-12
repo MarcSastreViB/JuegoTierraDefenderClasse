@@ -10,12 +10,12 @@ public class Earth extends Image {
 
     /**
      * El constructor carrega la textura i crida al constructor de la superclasse Image
-     * Estableix la seva posició centrat a la part inferior de la pantalla
+     * Estableix la seva posició centrada en la pantalla
      */
     public Earth(Texture texture) {
         super(texture);
-        setPosition(800 / 2 - 100 / 2, 0);
-        setSize(100, 100);
+        setPosition(800 / 2 - 100 / 2, 480 / 2 - 100 / 2);
+        setSize(60, 60);
     }
 
 

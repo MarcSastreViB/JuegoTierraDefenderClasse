@@ -3,6 +3,7 @@ package com.exempleclasse;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -21,16 +22,24 @@ public class DropletHandler extends Group {
     private final Texture texture;
     // El so que fa quan es recull una gota amb la galleda
     private final Sound dropSound;
+    // La referència a Earth per saber on dirigir les gotes
+    private Earth earth;
 
     /**
      * El constructor genera la primera gota i guarda l'instant de temps
      */
     public DropletHandler(AssetManager assetManager) {
-        texture = assetManager.get(AssetDescriptors.dropletTexture);
-        dropSound = assetManager.get(AssetDescriptors.dropSound);
+        texture = assetManager.get(AssetDescriptors.asteroireTexture);
+        dropSound = assetManager.get(AssetDescriptors.asteroireSound);
         lastDropletTime = TimeUtils.nanoTime();
-        spawnDroplet();
+    }
 
+    /**
+     * Estableix la referència a Earth per dirigir les gotes cap allà
+     */
+    public void setEarth(Earth earth) {
+        this.earth = earth;
+        spawnDroplet();
     }
 
     /**
@@ -48,14 +57,21 @@ public class DropletHandler extends Group {
      * se'n genera una altra
      */
     private void spawnDroplet() {
+        if (earth == null) return;
+
         if ( TimeUtils.nanoTime() - lastDropletTime > DROPLET_TIME_INTERVAL ){
             lastDropletTime = TimeUtils.nanoTime();
-            Droplet droplet = new Droplet(texture);
-            // Afegim a la gota l'acció de desplaçar-se fins la part inferior de la pantalla
-            // en dos segons
-            droplet.addAction(Actions.moveTo(droplet.getX(), 0,2));
-            //Afegim la gota  la llista d'actors del grup
-            addActor(droplet);
+            // Calcular centre de Earth (posició + mig de la mida)
+            float earthCenterX = earth.getX() + earth.getWidth() / 2;
+            float earthCenterY = earth.getY() + earth.getHeight() / 2;
+
+            Asteroire asteroire = new Asteroire(texture, earthCenterX, earthCenterY);
+            // Afegim a la gota l'acció de desplaçar-se cap al centre de Earth
+            // en tres segons
+            asteroire.addAction(Actions.moveTo(earthCenterX - asteroire.getWidth() / 2,
+                                            earthCenterY - asteroire.getHeight() / 2, 3));
+            //Afegim la gota la llista d'actors del grup
+            addActor(asteroire);
         }
     }
 
@@ -72,16 +88,31 @@ public class DropletHandler extends Group {
 
         while ( it.hasNext()) {
             // Fem el cast d'actor a gota
-            Droplet droplet = (Droplet) it.next();
-            if ( droplet.inBucket(earth) ) {
+            Asteroire asteroire = (Asteroire) it.next();
+            if ( asteroire.inBucket(earth) ) {
                 // Si la gota ha caigut a la galleda eliminem la gota de la llista d'actors
-                removeActor(droplet);
+                removeActor(asteroire);
                 result = true;
                 // Reproduim el so
                 dropSound.play();
             }
         }
         return result;
+    }
+
+    /**
+     * Elimina els meteorits que col·lisionen amb la lluna.
+     */
+    public void destroyDropletWithMoon(Moon moon) {
+        Iterator<Actor> it = getChildren().iterator();
+
+        while (it.hasNext()) {
+            Asteroire asteroire = (Asteroire) it.next();
+            Rectangle asteroidBounds = new Rectangle(asteroire.getX(), asteroire.getY(), asteroire.getWidth(), asteroire.getHeight());
+            if (moon.getBounds().overlaps(asteroidBounds)) {
+                removeActor(asteroire);
+            }
+        }
     }
 
 }
