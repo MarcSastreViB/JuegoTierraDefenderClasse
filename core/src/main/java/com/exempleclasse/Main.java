@@ -20,20 +20,22 @@ public class Main extends Game {
 
 
     public void create() {
+        // Recursos compartits entre pantalles
         batch = new SpriteBatch();
         viewport = new FitViewport(800, 480);
 
-        font = createFont("Roboto-Regular.ttf", 28, 2f);
-        titleFont = createFont("Roboto-Regular.ttf", 56, 3.2f);
+        // Font base per HUD/texto i font de titols.
+        font = createFont("spaceage.ttf", 28, 2f);
+        titleFont = createFont("starjout.ttf", 56, 3.2f);
 
-        this.setScreen(new MainMenuScreen(this));
+        // Flux d'inici: Splash -> Menu -> Juego.
+        this.setScreen(new com.exempleclasse.SplashScreen(this));
     }
 
     private BitmapFont createFont(String assetPath, int size, float fallbackScale) {
+        // S'intenta carregar des assets; si falla s'utilitza BitmapFont per defecte.
         FileHandle[] candidates = new FileHandle[] {
-            Gdx.files.internal(assetPath),
-            Gdx.files.absolute("/system/fonts/Roboto-Regular.ttf"),
-            Gdx.files.absolute("/system/fonts/NotoSans-Regular.ttf")
+            Gdx.files.internal(assetPath)
         };
 
         for (FileHandle fontFile : candidates) {

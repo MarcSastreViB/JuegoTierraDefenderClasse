@@ -30,17 +30,19 @@ public class MainMenuScreen implements Screen {
         float worldWidth = game.viewport.getWorldWidth();
         float worldHeight = game.viewport.getWorldHeight();
 
+        // Menu principal: titulo, instrucciones y llamada a la accion.
         game.batch.begin();
         game.titleFont.setColor(Color.WHITE);
         game.font.setColor(new Color(0.85f, 0.93f, 1f, 1f));
 
-        game.titleFont.draw(game.batch, "TIERRA DEFENDER", 0f, worldHeight - 80f, worldWidth, Align.center, false);
-        game.font.draw(game.batch, "Mueve la luna con tu dedo por la orbita", 0f, worldHeight - 150f, worldWidth, Align.center, false);
-        game.font.draw(game.batch, "Destruye meteoritos para ganar 50 puntos", 0f, worldHeight - 190f, worldWidth, Align.center, false);
-        game.font.draw(game.batch, "Pulsa para empezar", 0f, 76f, worldWidth, Align.center, false);
+        game.titleFont.draw(game.batch, "Terra DefendeO", 0f, worldHeight - 80f, worldWidth, Align.center, false);
+        game.font.draw(game.batch, "Orbita la lluna amb el teu dit", 0f, worldHeight - 150f, worldWidth, Align.center, false);
+        game.font.draw(game.batch, "Protegeix la terra amb la lluna", 0f, worldHeight - 190f, worldWidth, Align.center, false);
+        game.font.draw(game.batch, "Clica per començar", 0f, 76f, worldWidth, Align.center, false);
 
         game.batch.end();
 
+        // El primer toc inicia una partida nova.
         if (Gdx.input.isTouched()) {
             game.setScreen(new GameScreen(game));
             dispose();

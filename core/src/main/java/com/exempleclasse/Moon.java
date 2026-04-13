@@ -17,6 +17,7 @@ public class Moon extends Image {
     }
 
     public void updateOrbit(float centerX, float centerY, float radius, float angularSpeedDegrees, float delta) {
+        // Mantiene el angulo y calcula la posicion orbital alrededor de la Tierra.
         angleDegrees = (angleDegrees + angularSpeedDegrees * delta) % 360f;
 
         float moonCenterX = centerX + MathUtils.cosDeg(angleDegrees) * radius;
@@ -26,6 +27,7 @@ public class Moon extends Image {
     }
 
     public void setAngleFromWorldPosition(float centerX, float centerY, float worldX, float worldY) {
+        // Convierte el toque del usuario en angulo orbital.
         float angleRadians = MathUtils.atan2(worldY - centerY, worldX - centerX);
         angleDegrees = angleRadians * MathUtils.radiansToDegrees;
     }

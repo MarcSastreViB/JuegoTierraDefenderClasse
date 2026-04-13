@@ -12,12 +12,12 @@ import com.badlogic.gdx.utils.TimeUtils;
 import java.util.Iterator;
 
 /**
- * Gestiona les gotes que van apareixent, caient i desapareixent. És un grup d'actors que
- * contindrà les gotes com a actors
+ * Gestiona els asterories que van apareixent.
+ * contindrà els asterories com a actors
  */
-public class DropletHandler extends Group {
-    private long lastDropletTime; // Temps en què s'h generat la darrera gota
-    private final long DROPLET_TIME_INTERVAL = 1000000000; // Interval que transcorre entre gotes
+public class AsteroireHandler extends Group {
+    private long lastAsteroireTime; // Temps en què s'h generat la darrera gota
+    private final long ASTEROIRE_TIME_INTERVAL = 1000000000; // Interval que transcorre entre gotes
     // La imatge de la gota
     private final Texture texture;
     // El so que fa quan es recull una gota amb la galleda
@@ -28,39 +28,39 @@ public class DropletHandler extends Group {
     /**
      * El constructor genera la primera gota i guarda l'instant de temps
      */
-    public DropletHandler(AssetManager assetManager) {
-        texture = assetManager.get(AssetDescriptors.dropletTexture);
-        dropSound = assetManager.get(AssetDescriptors.dropSound);
-        lastDropletTime = TimeUtils.nanoTime();
+    public AsteroireHandler(AssetManager assetManager) {
+        texture = assetManager.get(AssetDescriptors.asterorieTexture);
+        dropSound = assetManager.get(AssetDescriptors.asteroireSound);
+        lastAsteroireTime = TimeUtils.nanoTime();
     }
 
     /**
-     * Estableix la referència a Earth per dirigir les gotes cap allà
+     * Estableix la referència a Earth per dirigir els esterories cap allà
      */
     public void setEarth(Earth earth) {
         this.earth = earth;
-        spawnDroplet();
+        spawnAsteroire();
     }
 
     /**
-     * Crea una gota si és necessari
+     * Crea una asterorie si és necessari
      * @param delta
      */
     @Override
     public void act(float delta) {
         super.act(delta);
-        spawnDroplet();
+        spawnAsteroire();
     }
 
     /**
-     * Comprova el tems transcorregut des de la darrera gota generada i si supera l'interval estblert
+     * Comprova el tems transcorregut des del darrer asteroire generat i si supera l'interval estblert
      * se'n genera una altra
      */
-    private void spawnDroplet() {
+    private void spawnAsteroire() {
         if (earth == null) return;
 
-        if ( TimeUtils.nanoTime() - lastDropletTime > DROPLET_TIME_INTERVAL ){
-            lastDropletTime = TimeUtils.nanoTime();
+        if ( TimeUtils.nanoTime() - lastAsteroireTime > ASTEROIRE_TIME_INTERVAL){
+            lastAsteroireTime = TimeUtils.nanoTime();
             // Calcular centre de Earth (posició + mig de la mida)
             float earthCenterX = earth.getX() + earth.getWidth() / 2;
             float earthCenterY = earth.getY() + earth.getHeight() / 2;
@@ -80,17 +80,17 @@ public class DropletHandler extends Group {
      * @param earth la Terra
      * @return quantitat de meteorits impactats
      */
-    public int collectDroplets(Earth earth) {
+    public int collectAsteroires(Earth earth) {
         int result = 0;
 
         // Obtenim l'iterador que ens servirà per a recórrer els actors
         Iterator<Actor> it = getChildren().iterator();
 
         while ( it.hasNext()) {
-            // Fem el cast d'actor a gota
+            // Fem el cast d'actor a asterorie
             Asteroire asteroire = (Asteroire) it.next();
-            if ( asteroire.inBucket(earth) ) {
-                // Si la gota ha caigut a la galleda eliminem la gota de la llista d'actors
+            if ( asteroire.inEarth(earth) ) {
+                // Si la el asteroire ha caigut a la terra eliminem la el asteroire de la llista d'actors
                 removeActor(asteroire);
                 result++;
                 // Reproduim el so
@@ -104,7 +104,7 @@ public class DropletHandler extends Group {
      * Elimina meteorits en col·lidir amb la lluna.
      * @return quantitat destruida
      */
-    public int destroyDropletsWithMoon(Moon moon) {
+    public int destroyAsteroiresWithMoon(Moon moon) {
         int destroyed = 0;
         Iterator<Actor> it = getChildren().iterator();
 
@@ -114,7 +114,7 @@ public class DropletHandler extends Group {
             if (moon.getBounds().overlaps(asteroidBounds)) {
                 removeActor(asteroire);
                 destroyed++;
-                dropSound.play();
+                dropSound.play(0.1f);
             }
         }
 

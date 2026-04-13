@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 
 /**
- * La galleda, un actor de tipus image
+ * La terra, un actor de tipus image
  */
 public class Earth extends Image {
 

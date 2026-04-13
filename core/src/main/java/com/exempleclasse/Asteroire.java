@@ -12,8 +12,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 public class Asteroire extends Image {
 
     /**
-     * El constructor rep per paràmetre la textura de la gota, que es passa al constructor de
-     * la sueprclasse Image. Estableix la posició inicial de la gota en els bordes de la pantalla
+     * El constructor rep per paràmetre la textura de la asteroire, que es passa al constructor de
+     * la sueprclasse Image. Estableix la posició inicial de del asterorie en tots els bordes de la pantalla
      * aleatòriament i es dirigeix cap a la posició de Earth.
      * @param texture textura amb la imatge de la gota carregada
      * @param earthX posició X de Earth
@@ -53,23 +53,23 @@ public class Asteroire extends Image {
     }
 
     /**
-     * Si la gota surt de la pantalla, s'elimina
+     * Si el asterorie sortis de la pantalla s'eliminaria
      * @param delta
      */
     @Override
     public void act(float delta) {
         super.act(delta);
-        // Eliminem la gota si surt completament de la pantalla
+        // Eliminem el asteroire si surt completament de la pantalla
         if ( getX() < -64 || getX() > 800 || getY() < -64 || getY() > 480 )
             getParent().removeActor(this);
     }
 
     /**
-     * Comprova si la gota ha entrat a la galleda
-     * @param earth la galleda
+     * Comprova si el asteroire ha tocat la terra
+     * @param earth la tarra
      * @return cert si ha entrat, fals en cas contrari
      */
-    public boolean inBucket(Earth earth) {
+    public boolean inEarth(Earth earth) {
         // Calculem els rectangles de col·lisió dels dos objectes
         Rectangle rectangleDroplet = new Rectangle(getX(), getY(), getWidth(), getHeight());
         Rectangle rectangleBucket = new Rectangle(earth.getX(), earth.getY(), earth.getWidth(), earth.getHeight());

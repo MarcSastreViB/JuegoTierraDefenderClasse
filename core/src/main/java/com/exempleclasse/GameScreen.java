@@ -24,7 +24,7 @@ public class GameScreen implements Screen {
     Moon moon;
     Texture fons;
     Texture heartTexture;
-    DropletHandler raindrops;
+    AsteroireHandler asterories;
 
     private static final float MOON_ORBIT_RADIUS = 90f;
     private static final int SCORE_PER_DESTROYED = 50;
@@ -50,16 +50,16 @@ public class GameScreen implements Screen {
 
         // load the drop sound effect and the rain background "music"
 
-        rainMusic = assetManager.get(AssetDescriptors.rainMusic);
+        rainMusic = assetManager.get(AssetDescriptors.music);
         rainMusic.setLooping(true);
         fons = assetManager.get(AssetDescriptors.background);
         heartTexture = assetManager.get(AssetDescriptors.heartTexture);
 
 
-        // Creem el grup d'actors que gestionarà les gotes
-        raindrops = new DropletHandler(assetManager);
+        // Creem el grup d'actors que gestionarà els asterories
+        asterories = new AsteroireHandler(assetManager);
 
-        // Creem el cubell
+        // Creem la lluna i la terra
         earth = new Earth(assetManager.get(AssetDescriptors.bucketTexture));
         moon = new Moon(assetManager.get(AssetDescriptors.moonTexture));
 
@@ -67,11 +67,11 @@ public class GameScreen implements Screen {
         float earthCenterY = earth.getY() + earth.getHeight() / 2f;
         moon.updateOrbit(earthCenterX, earthCenterY, MOON_ORBIT_RADIUS, 0f, 0f);
 
-        // Assignem Earth al gestor de gotes
-        raindrops.setEarth(earth);
+        // Assignem Earth al gestor de asterories
+        asterories.setEarth(earth);
 
         // Afegim els actors a l'escena
-        stage.addActor(raindrops);
+        stage.addActor(asterories);
         stage.addActor(earth);
         stage.addActor(moon);
 
@@ -84,6 +84,7 @@ public class GameScreen implements Screen {
 
         // start the playback of the background music
         // when the screen is shown
+        rainMusic.setVolume(0.6f);
         rainMusic.play();
     }
 
@@ -91,15 +92,18 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         ScreenUtils.clear(0, 0, 0.2f, 1);
 
+        // Recalcula la posicion de la luna en torno a la Tierra para este frame.
         float earthCenterX = earth.getX() + earth.getWidth() / 2f;
         float earthCenterY = earth.getY() + earth.getHeight() / 2f;
         moon.updateOrbit(earthCenterX, earthCenterY, MOON_ORBIT_RADIUS, 0f, 0f);
 
         if (!gameOver) {
-            int destroyedByMoon = raindrops.destroyDropletsWithMoon(moon);
+            // Puntuamos por meteoritos destruidos por la luna.
+            int destroyedByMoon = asterories.destroyAsteroiresWithMoon(moon);
             score += destroyedByMoon * SCORE_PER_DESTROYED;
 
-            int hitsToEarth = raindrops.collectDroplets(earth);
+            // Si un meteoro impacta la Tierra, se pierde vida; a 0 vidas termina la partida.
+            int hitsToEarth = asterories.collectAsteroires(earth);
             if (hitsToEarth > 0) {
                 lives = Math.max(0, lives - hitsToEarth);
                 if (lives == 0) {
@@ -114,8 +118,12 @@ public class GameScreen implements Screen {
         game.batch.draw(fons, 0, 0, stage.getViewport().getWorldWidth(), stage.getViewport().getWorldHeight());
         game.batch.end();
 
-        stage.act(delta);
-        // A continuació dibuixem l'escena, el mètode draw cridarà als mètodes draw de tots els actors
+        // Al terminar la partida, congelamos los actores para que no se muevan
+        // y para que el AsteroireHandler deje de generar meteoritos.
+        if (!gameOver) {
+            stage.act(delta);
+        }
+        // Stage.draw invoca internamente el draw de cada actor de la escena.
         stage.draw();
 
         drawHud();
@@ -142,6 +150,7 @@ public class GameScreen implements Screen {
         float startX = worldWidth - totalHeartsWidth - 20f;
         float y = worldHeight - heartSize - 16f;
 
+        // Muestra las vidas restantes con corazones atenuados cuando estan perdidas.
         for (int i = 0; i < MAX_LIVES; i++) {
             float alpha = i < lives ? 1f : 0.25f;
             game.batch.setColor(1f, 1f, 1f, alpha);
@@ -151,9 +160,9 @@ public class GameScreen implements Screen {
 
         if (gameOver) {
             game.titleFont.setColor(new Color(1f, 0.35f, 0.35f, 1f));
-            game.titleFont.draw(game.batch, "GAME OVER", 0f, worldHeight / 2f + 35f, worldWidth, Align.center, false);
+            game.titleFont.draw(game.batch, "GAME oVEO", 0f, worldHeight / 2f + 35f, worldWidth, Align.center, false);
             game.font.setColor(Color.WHITE);
-            game.font.draw(game.batch, "Pulsa para volver al menu", 0f, worldHeight / 2f - 10f, worldWidth, Align.center, false);
+            game.font.draw(game.batch, "Clica per tornar al menú", 0f, worldHeight / 2f - 10f, worldWidth, Align.center, false);
         }
 
         game.batch.end();
@@ -164,6 +173,7 @@ public class GameScreen implements Screen {
             return false;
         }
 
+        // Convierte coordenadas de pantalla a mundo para apuntar la orbita correctamente.
         Vector3 touch = stage.getCamera().unproject(new Vector3(screenX, screenY, 0));
         float earthCenterX = earth.getX() + earth.getWidth() / 2f;
         float earthCenterY = earth.getY() + earth.getHeight() / 2f;
@@ -175,12 +185,12 @@ public class GameScreen implements Screen {
 
     private void loadAssets() {
         assetManager.load(AssetDescriptors.bucketTexture);
-        assetManager.load(AssetDescriptors.dropletTexture);
+        assetManager.load(AssetDescriptors.asterorieTexture);
         assetManager.load(AssetDescriptors.moonTexture);
         assetManager.load(AssetDescriptors.heartTexture);
         assetManager.load(AssetDescriptors.background);
-        assetManager.load(AssetDescriptors.dropSound);
-        assetManager.load(AssetDescriptors.rainMusic);
+        assetManager.load(AssetDescriptors.asteroireSound);
+        assetManager.load(AssetDescriptors.music);
         assetManager.finishLoading();
     }
 
